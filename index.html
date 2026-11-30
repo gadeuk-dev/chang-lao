@@ -470,7 +470,7 @@ function renderHome() {
       <div class="task ${h.quiz ? 'ok' : ''}"><div class="chk">${h.quiz ? '✓' : '🎯'}</div>
         <div class="t">오늘 단어 퀴즈 풀기 <span class="muted">10문제</span> <span class="pill">💎 풀 때마다 +5</span></div></div>
       <div class="task ${h.rquiz ? 'ok' : ''}"><div class="chk">${h.rquiz ? '✓' : '📚'}</div>
-        <div class="t">${S.debt ? '전체 복습으로 빚 갚기' : '보너스: 전체 복습 퀴즈'} <span class="muted">${10 + S.debt}문제${due ? ` · 복습할 단어 ${due}개` : ''}</span> <span class="pill">💎 풀 때마다 +5</span></div></div>
+        <div class="t">${S.debt ? '전체 복습으로 빚 갚기' : '보너스: 전체 복습 퀴즈'} <span class="muted">${15 + S.debt}문제${due ? ` · 복습할 단어 ${due}개` : ''}</span> <span class="pill">💎 풀 때마다 +5</span></div></div>
       <div class="task ${h.wrote ? 'ok' : ''}"><div class="chk">${h.wrote ? '✓' : '📝'}</div>
         <div class="t">보너스: 짧은 글쓰기 <span class="pill">💎+10</span></div></div>
       <div class="muted" style="margin-top:8px">🎁 새 표현 + 오늘 단어 퀴즈를 끝내면 하루 완료 보너스 <b style="color:#1CB0F6">${h.done ? '✓ 받았어요' : `💎+${10 + Math.min(S.streak + 1, 20)}`}</b></div>
@@ -491,7 +491,7 @@ function renderHome() {
         ✅ 하루 완료 = 새 표현 ${S.goal}개 + 오늘 단어 퀴즈 통과 → 💎 10 + 연속일수 보너스(최대 20)<br>
         💎 새 표현 1개 +1 · 짧은 글쓰기 +10 (하루 한 번)<br>
         💎 오늘 단어 퀴즈·전체 복습 퀴즈는 끝까지 풀 때마다 +5 (여러 번 가능)<br>
-        ❤️ 퀴즈마다 하트 3개 · 틀리면 1개씩 줄고, 다 쓰면 보상 없이 다시 풀기<br>
+        ❤️ 오늘 단어 퀴즈는 하트 3개 · 틀리면 1개씩 줄고, 다 쓰면 보상 없이 다시 풀기 (전체 복습은 하트 없음)<br>
         ☂️ 7일 연속마다 우산 1개 (최대 ${SHIELD_MAX}개) · 상점에서 💎${SHIELD_PRICE}에 구매<br>
         ❌ 빠지면: 연속 기록 0 · 💎 −${PENALTY_COIN} · 복습 빚 +${PENALTY_DEBT}문제<br>
         ⏰ 하루 기준은 이 기기 시간 자정이에요
@@ -813,7 +813,7 @@ function renderQuizHome() {
   const done = x => x ? '<span class="pill" style="background:var(--gl);color:var(--gd)">✓ 완료</span>' : '';
   $('#main').innerHTML = `
     <div class="hero"><div class="mascot">${mascot(S.debt ? 'sad' : 'happy', 90)}</div>
-      <div class="bubble">${few ? '단어가 2개 이상 있어야 퀴즈를 낼 수 있어요!' : '어떤 퀴즈를 풀까요?<br>하트 3개가 다 떨어지면 처음부터!'}</div></div>
+      <div class="bubble">${few ? '단어가 2개 이상 있어야 퀴즈를 낼 수 있어요!' : '어떤 퀴즈를 풀까요?<br>오늘 단어 퀴즈는 하트 3개, 전체 복습은 하트 없이 끝까지!'}</div></div>
     <div class="card">
       <h3>✏️ 오늘 단어 퀴즈 ${done(h.quiz)}</h3>
       <div class="muted" style="line-height:1.7">오늘 넣은 단어 <b>${nToday}개</b>로 10문제. 풀어야 오늘 출석이 채워져요.</div>
@@ -822,7 +822,7 @@ function renderQuizHome() {
     </div>
     <div class="card">
       <h3>📚 전체 복습 퀴즈 ${done(h.rquiz)}</h3>
-      <div class="muted" style="line-height:1.7">지금까지 넣은 단어 <b>${S.words.length}개</b> 중 복습할 때가 된 것(${due}개)·약한 것부터 <b>${10 + S.debt}문제</b>.${S.debt ? `<br><span style="color:#B33">복습 빚 ${S.debt}문제 포함 · 다 풀면 빚이 사라져요</span>` : ''}</div>
+      <div class="muted" style="line-height:1.7">지금까지 넣은 단어 <b>${S.words.length}개</b> 에서 <b>${15 + S.debt}문제</b>. 최대한 다른 단어로 골고루, 자주 틀린 단어는 더 자주 나와요. 하트 없음 · 틀린 문제는 끝에 다시.${S.debt ? `<br><span style="color:#B33">복습 빚 ${S.debt}문제 포함 · 다 풀면 빚이 사라져요</span>` : ''}</div>
       <div style="height:12px"></div>
       <button class="btn blue" onclick="startQuiz('all')" ${few ? 'disabled' : ''}>${h.rquiz ? '한 번 더 풀기 (연습)' : '전체 복습 퀴즈 시작'}</button>
     </div>
@@ -845,11 +845,8 @@ function startQuiz(mode = 'today') {
     if (!order.length) return toast('오늘 넣은 단어가 아직 없어요');
     n = 10;
   } else {
-    // 복습 때가 된 것 → 약한 것(상자 낮은 것) → 나머지 순, 같은 무리 안에서는 섞기
-    const due = shuffle(S.words.filter(w => w.due <= t)).sort((a, b) => a.box - b.box);
-    const rest = shuffle(S.words.filter(w => w.due > t)).sort((a, b) => a.box - b.box);
-    order = [...due, ...rest];
-    n = 10 + S.debt;
+    n = 15 + S.debt;
+    order = pickReview(n);
   }
   const items = [];
   for (let i = 0; items.length < n; i++) {          // 단어가 적으면 유형을 바꿔 가며 되풀이해서라도 n문제 채움
@@ -880,6 +877,30 @@ function startQuiz(mode = 'today') {
   const ov = document.createElement('div'); ov.className = 'ov'; ov.id = 'ov'; document.body.appendChild(ov);
   document.body.style.overflow = 'hidden';
   renderQ();
+}
+// 전체 복습에 낼 단어 고르기: 같은 단어는 단어가 모자랄 때만 다시 나옴.
+// 자주 틀린 단어·복습 때가 된 단어는 더 잘 뽑히고, 최근 퀴즈에 나온 단어는 덜 뽑힘(골고루)
+function reviewWeight(w, t) {
+  const seen = w.seen || 0, wrong = Math.max(0, seen - (w.right || 0));
+  const missRate = (wrong + 1) / (seen + 2);                   // 틀린 비율(처음 보는 단어는 0.5쯤)
+  let wt = 1 + 6 * missRate * missRate;                        // 자주 틀릴수록 크게
+  if (seen && w.box === 0) wt += 2;                            // 바로 전에 틀린 단어
+  if (w.due <= t) wt += 1;                                     // 복습 때가 됨
+  if (!seen) wt += 1;                                          // 아직 한 번도 안 나온 단어
+  if (w.lastQ) {                                               // 최근에 나온 단어는 잠깐 쉬게
+    const days = Math.max(0, (new Date(t) - new Date(w.lastQ)) / 864e5);
+    wt *= Math.min(1, 0.25 + days / 4);
+  }
+  return wt;
+}
+function pickReview(n) {
+  const t = today(), pool = S.words.map(w => ({ w, wt: reviewWeight(w, t) })), out = [];
+  while (pool.length && out.length < n) {                      // 무게대로 뽑되 한 번 뽑은 단어는 빼기
+    let r = Math.random() * pool.reduce((a, x) => a + x.wt, 0), k = 0;
+    while (k < pool.length - 1 && (r -= pool[k].wt) > 0) k++;
+    out.push(pool.splice(k, 1)[0].w);
+  }
+  return out;
 }
 function makeChoices(item) {
   const key = item.type === 'k2l' ? 'lo' : 'ko', ans = item.w[key];
@@ -953,7 +974,7 @@ function renderOrder(it, ov) {
     ? `<div class="say ko">${esc(s.ko)}</div>`
     : `<div class="ord-hint"><span class="lo" style="font-size:20px;color:var(--txt)">${esc(it.w.lo)}</span> (${esc(it.w.ko)})<br>이 들어간 예문이에요</div>`;
   ov.innerHTML = `
-    <div class="qtop"><button class="x" onclick="quitQuiz()">✕</button><div class="bar"><i style="width:${pct}%"></i></div><div class="hearts">❤️ ${Q.hearts}</div></div>
+    <div class="qtop"><button class="x" onclick="quitQuiz()">✕</button><div class="bar"><i style="width:${pct}%"></i></div>${heartsBox()}</div>
     <div class="qbody">
       ${it.retry ? '<div class="pill" style="background:#FFF0D6;color:#FF9600;margin-bottom:6px">🔁 아까 틀린 문제</div>' : ''}
       <div class="qtype">순서대로 놓아 보세요</div>
@@ -1003,7 +1024,7 @@ function renderBlank(it, ov) {
     ? `<span class="blank">${Q.sel !== null ? esc(it.choices[Q.sel]) : '&nbsp;'}</span>`
     : `<span class="blank ${ok ? 'right' : 'wrong'}">${esc(b.ans)}</span>`;
   ov.innerHTML = `
-    <div class="qtop"><button class="x" onclick="quitQuiz()">✕</button><div class="bar"><i style="width:${pct}%"></i></div><div class="hearts">❤️ ${Q.hearts}</div></div>
+    <div class="qtop"><button class="x" onclick="quitQuiz()">✕</button><div class="bar"><i style="width:${pct}%"></i></div>${heartsBox()}</div>
     <div class="qbody">
       ${it.retry ? '<div class="pill" style="background:#FFF0D6;color:#FF9600;margin-bottom:6px">🔁 아까 틀린 문제</div>' : ''}
       <div class="qtype">빈칸에 들어갈 말은?</div>
@@ -1033,7 +1054,7 @@ function normLao(s) {
 function renderType(it, ov) {
   const pct = Q.graded.size / Q.total * 100, ok = Q.state === 'ok', asking = Q.state === 'ask';
   ov.innerHTML = `
-    <div class="qtop"><button class="x" onclick="quitQuiz()">✕</button><div class="bar"><i style="width:${pct}%"></i></div><div class="hearts">❤️ ${Q.hearts}</div></div>
+    <div class="qtop"><button class="x" onclick="quitQuiz()">✕</button><div class="bar"><i style="width:${pct}%"></i></div>${heartsBox()}</div>
     <div class="qbody">
       ${it.retry ? '<div class="pill" style="background:#FFF0D6;color:#FF9600;margin-bottom:6px">🔁 아까 틀린 문제</div>' : ''}
       <div class="qtype">라오스어로 직접 써 보세요</div>
@@ -1071,7 +1092,7 @@ function renderQ() {
   const isLoChoice = it.type === 'k2l';
   const ans = isLoChoice ? it.w.lo : it.w.ko;
   ov.innerHTML = `
-    <div class="qtop"><button class="x" onclick="quitQuiz()">✕</button><div class="bar"><i style="width:${pct}%"></i></div><div class="hearts">❤️ ${Q.hearts}</div></div>
+    <div class="qtop"><button class="x" onclick="quitQuiz()">✕</button><div class="bar"><i style="width:${pct}%"></i></div>${heartsBox()}</div>
     <div class="qbody">
       ${it.retry ? '<div class="pill" style="background:#FFF0D6;color:#FF9600;margin-bottom:6px">🔁 아까 틀린 문제</div>' : ''}
       <div class="qtype">${title}</div>
@@ -1105,25 +1126,28 @@ function check() {
   const w = S.words.find(x => x.id === it.w.id);
   // 메모 예문 문제는 단어 숙련도에 안 넣음 (빈칸이 바로 그 단어일 때만 넣음)
   if (w && !it.retry && (isOrd ? it.s.own : isBlank ? (it.s.own || it.b.isWord) : true)) {               // 첫 시도 결과만 숙련도에 반영
-    w.seen++;
+    w.seen++; w.lastQ = t;
     if (ok) { w.right++; w.box = Math.min(6, w.box + 1); w.due = addDays(t, INTERVAL[w.box]); }
     else { w.box = 0; w.due = addDays(t, 1); }
   }
   if (ok) { Q.state = 'ok'; Q.right += it.retry ? 0 : 1; Q.graded.add(Q.i); beep('ok'); }
   else {
-    Q.state = 'bad'; Q.hearts--; beep('bad');
-    if (!it.retry) { Q.graded.add(Q.i); Q.items.push({ w: it.w, type: it.type === 'listen' ? 'l2k' : it.type, s: it.s, b: it.b, retry: true }); Q.total++; }
-    else Q.graded.add(Q.i);
+    Q.state = 'bad'; if (Q.mode !== 'all') Q.hearts--; beep('bad');
+    // 틀린 문제는 맨 뒤(처음 문제를 다 푼 다음)에 다시. 다시 풀기에서 또 틀려도 한 번 더(최대 2번)
+    const tries = it.retry ? (it.tries || 1) : 0;
+    Q.graded.add(Q.i);
+    if (tries < 2) { Q.items.push({ w: it.w, type: it.type === 'listen' ? 'l2k' : it.type, s: it.s, b: it.b, retry: true, tries: tries + 1 }); Q.total++; }
   }
   save(); renderQ();
 }
 function nextQ() {
-  if (Q.hearts <= 0) return endQuiz(false);
+  if (Q.mode !== 'all' && Q.hearts <= 0) return endQuiz(false);
   Q.i++; Q.sel = null; Q.state = 'ask';
   if (Q.i >= Q.items.length) return endQuiz(true);
   renderQ();
 }
 function closeOv() { $('#ov') && $('#ov').remove(); document.body.style.overflow = ''; }
+const heartsBox = () => Q.mode === 'all' ? `<div class="hearts" style="color:var(--muted,#888);font-size:15px">${Math.min(Q.i + 1, Q.total)}/${Q.total}</div>` : `<div class="hearts">❤️ ${Q.hearts}</div>`;
 function quitQuiz() { if (confirm('그만둘까요? 지금까지 푼 건 저장되지만 이 퀴즈는 완료되지 않아요.')) { closeOv(); Q = null; render(); } }
 function endQuiz(win) {
   const h = H(), first = Q.items.filter(x => !x.retry).length, acc = Math.round(Q.right / first * 100);
@@ -1140,7 +1164,7 @@ function endQuiz(win) {
   const paid = isAll && !wasDone ? S.debt : 0; if (paid) S.debt = 0;
   save(); beep('win'); burst('⭐');
   modal(`${mascot('proud', 110)}<h2>${isAll ? '전체 복습 완료!' : '오늘 단어 퀴즈 완료!'}</h2>
-    <div class="statgrid"><div><b>${acc}%</b><span>정답률</span></div><div><b>❤️ ${Q.hearts}</b><span>남은 하트</span></div><div><b>💎 ${reward}</b><span>보상</span></div></div>
+    <div class="statgrid"><div><b>${acc}%</b><span>정답률</span></div>${isAll ? `<div><b>${first - Q.right}</b><span>틀린 문제</span></div>` : `<div><b>❤️ ${Q.hearts}</b><span>남은 하트</span></div>`}<div><b>💎 ${reward}</b><span>보상</span></div></div>
     <p>${paid ? `📚 복습 빚 ${paid}문제를 다 갚았어요!<br>` : ''}${!isAll && !h.rquiz ? '<br>전체 복습 퀴즈도 풀면 보석을 더 받아요.' : ''}</p>`, '계속', () => { tryCompleteDay(); render(); });
   Q = null;
 }
@@ -1702,7 +1726,7 @@ function renderSyncBox() { const b = $('#syncBox'); if (b) b.innerHTML = syncInn
 /* ========== 새 버전 자동 반영 ==========
    올릴 때 deploy.sh 가 APP_V 와 version.txt 를 같은 값으로 바꿈.
    폰이 옛 화면을 기억하고 있어도, 열 때·다시 볼 때 version.txt 를 확인해 다르면 새 주소(?v=)로 다시 불러옴 */
-const APP_V = '20261125-2306';
+const APP_V = '20261130-2342';
 function checkNewVersion() {
   if (Q || $('.modal') || ['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;   // 풀거나 쓰는 중엔 안 건드림
   fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(s => {
